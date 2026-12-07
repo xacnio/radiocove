@@ -122,72 +122,114 @@ async fn scrape(
     found
 }
 
-/// WebKitGTK needs a GTK main loop, which GPUI does not run, so it gets its own thread.
+/// WebKitGTK can segfault on some systems, so it runs in a copy of this program that may die alone.
 #[cfg(target_os = "linux")]
-mod gtk_browser {
-    use std::{cell::RefCell, rc::Rc, sync::OnceLock, time::Duration};
+pub mod helper {
+    use std::{
+        cell::RefCell,
+        io::{BufRead, BufReader, Write},
+        os::unix::process::CommandExt,
+        process::{Command, Stdio},
+        rc::Rc,
+        time::Duration,
+    };
 
     use gtk::{glib, prelude::*};
     use wry::WebViewBuilderExtUnix;
 
-    fn context() -> Option<&'static glib::MainContext> {
-        static CONTEXT: OnceLock<Option<glib::MainContext>> = OnceLock::new();
-        CONTEXT
-            .get_or_init(|| {
-                let (ready, started) = std::sync::mpsc::channel();
-                std::thread::Builder::new()
-                    .name("radiocove-gtk".into())
-                    .spawn(move || {
-                        if gtk::init().is_err() {
-                            let _ = ready.send(None);
-                            return;
-                        }
-                        let _ = ready.send(Some(glib::MainContext::default()));
-                        gtk::main();
-                    })
-                    .ok()?;
-                started.recv().ok()?
-            })
-            .as_ref()
+    const FLAG: &str = "--image-search";
+    const TIMEOUT: Duration = Duration::from_secs(30);
+
+    /// Runs the search and returns true when this process was started as the helper.
+    pub fn run_if_requested() -> bool {
+        let mut arguments = std::env::args().skip(1);
+        if arguments.next().as_deref() != Some(FLAG) {
+            return false;
+        }
+        // A crash here is expected on some systems and must not raise the system's crash dialog.
+        unsafe { libc::prctl(libc::PR_SET_DUMPABLE, 0) };
+        let found = browse(&arguments.next().unwrap_or_default());
+        let _ = writeln!(std::io::stdout(), "{}", serde_json::json!(found));
+        true
     }
 
     pub fn scrape(query: &str) -> async_channel::Receiver<Vec<String>> {
         let (done, result) = async_channel::bounded(1);
-        let address = super::address(query);
-        if let Some(context) = context() {
-            context.invoke(move || load(address, done));
-        }
+        let query = query.to_owned();
+        std::thread::spawn(move || {
+            let _ = done.send_blocking(ask(&query));
+        });
         result
     }
 
-    fn load(address: String, done: async_channel::Sender<Vec<String>>) {
-        let window = gtk::OffscreenWindow::new();
+    fn ask(query: &str) -> Vec<String> {
+        // Still starts after an update has replaced the file on disk.
+        let child = Command::new("/proc/self/exe")
+            .arg0("radiocove")
+            .args([FLAG, query])
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .spawn();
+        let Ok(mut child) = child else {
+            return Vec::new();
+        };
+        let (sender, answer) = std::sync::mpsc::channel();
+        if let Some(output) = child.stdout.take() {
+            std::thread::spawn(move || {
+                let found = BufReader::new(output)
+                    .lines()
+                    .map_while(Result::ok)
+                    .find_map(|line| serde_json::from_str::<Vec<String>>(&line).ok());
+                let _ = sender.send(found);
+            });
+        }
+        let found = answer.recv_timeout(TIMEOUT).ok().flatten();
+        if found.is_none() {
+            let _ = child.kill();
+        }
+        match child.wait() {
+            Ok(status) if found.is_none() => tracing::warn!("image search helper failed: {status}"),
+            _ => {}
+        }
+        found.unwrap_or_default()
+    }
+
+    /// WebKitGTK needs a GTK main loop, which only this process runs.
+    pub(super) fn browse(query: &str) -> Vec<String> {
+        // Only X11 lets the helper window be placed off screen.
+        gtk::gdk::set_allowed_backends("x11,*");
+        if gtk::init().is_err() {
+            return Vec::new();
+        }
+        // WebKit crashes in an OffscreenWindow, so this is a real window that is never visible.
+        let window = gtk::Window::new(gtk::WindowType::Popup);
+        window.set_opacity(0.0);
+        window.move_(-10_000, -10_000);
         let container = gtk::Fixed::new();
         container.set_size_request(1280, 900);
         window.add(&container);
         let Ok(webview) = wry::WebViewBuilder::new()
-            .with_url(address)
+            .with_url(super::address(query))
             .with_bounds(wry::Rect {
                 position: wry::dpi::LogicalPosition::new(0, 0).into(),
                 size: wry::dpi::LogicalSize::new(1280, 900).into(),
             })
             .build_gtk(&container)
         else {
-            return;
+            return Vec::new();
         };
         window.show_all();
 
         let found = Rc::new(RefCell::new(Vec::new()));
+        let collected = found.clone();
         let replies = std::sync::mpsc::channel::<String>();
         let mut attempt = 0;
         glib::timeout_add_local(Duration::from_millis(600), move || {
             for result in replies.1.try_iter() {
-                super::keep(&mut found.borrow_mut(), &result);
+                super::keep(&mut collected.borrow_mut(), &result);
             }
-            if attempt >= super::ATTEMPTS || found.borrow().len() >= super::ENOUGH {
-                let _ = done.try_send(found.take());
-                // The window owns the web view, which is dropped with this timer.
-                unsafe { window.destroy() };
+            if attempt >= super::ATTEMPTS || collected.borrow().len() >= super::ENOUGH {
+                gtk::main_quit();
                 return glib::ControlFlow::Break;
             }
             let reply = replies.0.clone();
@@ -197,6 +239,8 @@ mod gtk_browser {
             attempt += 1;
             glib::ControlFlow::Continue
         });
+        gtk::main();
+        found.take()
     }
 }
 
@@ -234,7 +278,7 @@ pub fn search(
             None => Vec::new(),
         };
         #[cfg(target_os = "linux")]
-        let urls = gtk_browser::scrape(&query).recv().await.unwrap_or_default();
+        let urls = helper::scrape(&query).recv().await.unwrap_or_default();
         let found: Vec<Found> = urls
             .into_iter()
             .filter_map(|url| {
@@ -310,7 +354,7 @@ mod tests {
     #[test]
     #[ignore]
     fn google_answers_the_hidden_web_view() {
-        let found = super::gtk_browser::scrape("BBC Radio 1 logo").recv_blocking().unwrap_or_default();
+        let found = super::helper::browse("BBC Radio 1 logo");
         println!("{} images, first: {:.60}", found.len(), found.first().cloned().unwrap_or_default());
         assert!(found.len() >= 5);
     }

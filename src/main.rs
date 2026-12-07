@@ -2334,6 +2334,10 @@ impl Render for Radio {
 }
 
 fn main() -> anyhow::Result<()> {
+    #[cfg(target_os = "linux")]
+    if image_search::helper::run_if_requested() {
+        return Ok(());
+    }
     // Wayland cannot place or hide windows, which the tray needs, so prefer XWayland.
     #[cfg(target_os = "linux")]
     if std::env::var_os("DISPLAY").is_some_and(|display| !display.is_empty()) {
