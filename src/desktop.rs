@@ -310,9 +310,10 @@ fn toggle_main(window: &Window, hwnd: Option<isize>, cx: &mut App) {
 fn show(window: &Window, hwnd: Option<isize>, cx: &mut App) {
     #[cfg(windows)]
     if let Some(hwnd) = hwnd {
-        use windows_sys::Win32::UI::WindowsAndMessaging::{ShowWindow, SW_RESTORE};
+        use windows_sys::Win32::UI::WindowsAndMessaging::{ShowWindowAsync, SW_RESTORE};
+        // A synchronous show paints while the app is borrowed, and GPUI drops that frame's callbacks.
         unsafe {
-            ShowWindow(hwnd as _, SW_RESTORE);
+            ShowWindowAsync(hwnd as _, SW_RESTORE);
         }
     }
     let _ = hwnd;
