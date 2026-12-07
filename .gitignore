@@ -4,6 +4,10 @@ dist-xacnio-dev/
 target/
 website/src/data/*.json
 scripts/msix/.cert/
+scripts/.store-credentials.ps1
+scripts/.store-credentials.example.ps1
+scripts/submit-store.ps1
+scripts/release-notes.json
 *.msix
 *.log
 updater.key
