@@ -762,6 +762,14 @@ impl Radio {
                     .gap_2()
                     .pl_5()
                     .window_control_area(WindowControlArea::Drag)
+                    // macOS keeps its own traffic lights on the left, so the title sits in the middle.
+                    .when(cfg!(target_os = "macos"), |area| {
+                        area.justify_center().pl_0().on_mouse_down(MouseButton::Left, |event, window, _| {
+                            if event.click_count == 2 {
+                                window.titlebar_double_click();
+                            }
+                        })
+                    })
                     // Linux has no drag area: the window manager is asked to move.
                     .when(cfg!(target_os = "linux"), |area| {
                         area.on_mouse_down(MouseButton::Left, |event, window, _| {
@@ -2137,8 +2145,8 @@ impl Radio {
 
 impl Render for Radio {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        // Windows, and Linux without server decorations, draw their own title bar.
-        let custom_titlebar = cfg!(windows)
+        // Windows, macOS, and Linux without server decorations, draw their own title bar.
+        let custom_titlebar = cfg!(any(windows, target_os = "macos"))
             || cfg!(target_os = "linux")
                 && matches!(window.window_decorations(), Decorations::Client { .. });
         window.set_rem_size(gpui::px(16. * ui::scale()));
@@ -2424,8 +2432,9 @@ fn main() -> anyhow::Result<()> {
                 window_min_size: Some(size(px(760.), px(460.))),
                 titlebar: Some(TitlebarOptions {
                     title: Some("Radiocove".into()),
-                    appears_transparent: cfg!(windows),
-                    traffic_light_position: None,
+                    appears_transparent: cfg!(any(windows, target_os = "macos")),
+                    traffic_light_position: cfg!(target_os = "macos")
+                        .then(|| point(gpui::px(12.), gpui::px(12.))),
                 }),
                 window_decorations: cfg!(target_os = "linux").then_some(WindowDecorations::Client),
                 #[cfg(target_os = "linux")]
