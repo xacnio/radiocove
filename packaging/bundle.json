@@ -1,0 +1,56 @@
+{
+    "$schema": "https://raw.githubusercontent.com/tauri-apps/tauri/dev/crates/tauri-config-schema/schema.json",
+    "productName": "Radiocove",
+    "mainBinaryName": "radiocove",
+    "identifier": "dev.xacnio.radiocove",
+    "bundle": {
+        "active": true,
+        "createUpdaterArtifacts": true,
+        "targets": "all",
+        "icon": [
+            "assets/app/32x32.png",
+            "assets/app/128x128.png",
+            "assets/app/128x128@2x.png",
+            "assets/app/icon.icns",
+            "assets/app/icon.ico"
+        ],
+        "windows": {
+            "nsis": {
+                "displayLanguageSelector": false,
+                "installMode": "currentUser"
+            }
+        },
+        "macOS": {
+            "infoPlist": "assets/Info.plist"
+        },
+        "linux": {
+            "deb": {
+                "depends": [
+                    "libasound2t64 | libasound2",
+                    "libssl3t64 | libssl3",
+                    "libdbus-1-3",
+                    "libxcb1",
+                    "libxkbcommon0",
+                    "libxkbcommon-x11-0",
+                    "libvulkan1"
+                ]
+            },
+            "rpm": {
+                "depends": [
+                    "alsa-lib",
+                    "openssl-libs",
+                    "dbus-libs",
+                    "libxcb",
+                    "libxkbcommon",
+                    "libxkbcommon-x11",
+                    "vulkan-loader"
+                ]
+            }
+        }
+    },
+    "plugins": {
+        "updater": {
+            "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDBDNzYyN0FGNThDMzNCOTMKUldTVE84TllyeWQyREFBLzlHV2RNSitOY2VTd2NFZmZFbE5hRk9MaHdvRWUwTUpNVVp1TS9FOFUK"
+        }
+    }
+}
