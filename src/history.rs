@@ -242,6 +242,7 @@ pub fn identify(radio: &mut Radio, manual: bool, cx: &mut Context<Radio>) {
                     Ok(Some(song)) => {
                         matched = true;
                         radio.history.shazam = Some(song.clone());
+                        radio.request_player_image(false, cx);
                         let title = song["title"].as_str().unwrap_or_default();
                         let artist = song["artist"].as_str().unwrap_or_default();
                         let description = format!("{artist} - {title}");

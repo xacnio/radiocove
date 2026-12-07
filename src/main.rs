@@ -568,7 +568,8 @@ impl Radio {
             .as_ref()
             .and_then(|item| item["cover"].as_str())
             .filter(|url| !url.is_empty())
-            .map(str::to_owned);
+            .map(str::to_owned)
+            .or_else(|| self.history.shazam.as_ref().and_then(history::cover_url));
         let is_cover = cover.is_some();
         let logo = Some(station.favicon.clone()).filter(|logo| is_cover && !logo.is_empty());
         let source = cover.unwrap_or_else(|| station.favicon.clone());
