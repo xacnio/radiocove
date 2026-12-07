@@ -1,0 +1,81 @@
+name: 'Build'
+
+on:
+  workflow_call:
+    inputs:
+      os_target:
+        type: string
+        default: 'all'
+
+jobs:
+  matrix:
+    runs-on: ubuntu-latest
+    outputs:
+      include: ${{ steps.select.outputs.include }}
+    steps:
+      - id: select
+        env:
+          TARGET: ${{ inputs.os_target }}
+        run: |
+          ALL='[
+            {"os":"windows","runner":"windows-latest","target":"x86_64-pc-windows-msvc","bundles":"nsis,msi","name":"win-x64"},
+            {"os":"windows","runner":"windows-latest","target":"aarch64-pc-windows-msvc","bundles":"nsis,msi","name":"win-arm64"},
+            {"os":"macos","runner":"macos-latest","target":"universal-apple-darwin","bundles":"app,dmg","name":"macos-universal"},
+            {"os":"ubuntu","runner":"ubuntu-22.04","target":"x86_64-unknown-linux-gnu","bundles":"deb,rpm,appimage","name":"linux-x64"},
+            {"os":"ubuntu","runner":"ubuntu-22.04-arm","target":"aarch64-unknown-linux-gnu","bundles":"deb,rpm","name":"linux-arm64"}
+          ]'
+          echo "include=$(jq -c --arg os "$TARGET" '[.[] | select($os == "all" or .os == $os)]' <<< "$ALL")" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: matrix
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.matrix.outputs.include) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Linux dependencies
+        if: matrix.os == 'ubuntu'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config clang cmake patchelf rpm libfuse2 \
+            libssl-dev libasound2-dev libdbus-1-dev libxcb1-dev libxkbcommon-dev libxkbcommon-x11-dev \
+            libwayland-dev libfontconfig1-dev libfreetype6-dev libvulkan1 libgtk-3-dev libwebkit2gtk-4.1-dev
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.os == 'macos' && 'aarch64-apple-darwin,x86_64-apple-darwin' || matrix.target }}
+      - uses: swatinem/rust-cache@v2
+        with:
+          shared-key: ${{ matrix.name }}
+      - name: Compile
+        if: matrix.os != 'macos'
+        run: cargo build --release --locked --target ${{ matrix.target }}
+      - name: Compile universal binary
+        if: matrix.os == 'macos'
+        run: |
+          cargo build --release --locked --target aarch64-apple-darwin
+          cargo build --release --locked --target x86_64-apple-darwin
+          mkdir -p target/universal-apple-darwin/release
+          lipo -create -output target/universal-apple-darwin/release/radiocove \
+            target/aarch64-apple-darwin/release/radiocove target/x86_64-apple-darwin/release/radiocove
+      - name: Package and sign
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: ${{ matrix.os == 'windows' && 'python' || 'python3' }} packaging/package.py --ci --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: radiocove-${{ matrix.name }}
+          path: |
+            target/*/release/bundle/*/*.msi*
+            target/*/release/bundle/*/*.exe*
+            target/*/release/bundle/*/*.dmg
+            target/*/release/bundle/*/*.app.tar.gz*
+            target/*/release/bundle/*/*.deb*
+            target/*/release/bundle/*/*.rpm*
+            target/*/release/bundle/*/*.AppImage*
+          if-no-files-found: error

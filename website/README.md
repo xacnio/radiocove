@@ -1,7 +1,7 @@
 # Radiocove website
 
 Marketing/docs site for Radiocove. Vite + React, same accent color and font
-family as the desktop app (`src/index.css`). Deployed to GitHub Pages from
+family as the desktop app (`assets/theme.css`, `assets/fonts/`). Deployed to GitHub Pages from
 `.github/workflows/deploy-docs.yml`.
 
 ```bash

@@ -1,12 +1,14 @@
 <#
 .SYNOPSIS
-    Packs the already-built Radiocove release exe (src-tauri\target\release) into a
+    Packs the already-built Radiocove release exe (target\release) into a
     local .msix, without the MSIX Packaging Tool GUI. Does not build anything itself -
-    run `cargo build --release` / `npm run tauri build` yourself first.
+    run `cargo build --release` yourself first.
 
 .PARAMETER Arch
-    "x64" or "arm64". Only affects the manifest's ProcessorArchitecture and output
-    filename - it does not cross-compile. Default: x64.
+    "x64" or "arm64". Selects which target\<triple>\release build to pack (falls back to
+    plain target\release for x64, since a non-cross-compiled build lands there) and sets
+    the manifest's ProcessorArchitecture and output filename. Does not build/cross-compile
+    itself - run the matching cargo build for that arch first. Default: x64.
 
 .PARAMETER Sign
     Sign the package with a local self-signed test certificate (created once, reused after).
@@ -27,13 +29,13 @@ param(
 $ErrorActionPreference = "Stop"
 
 $RepoRoot = Split-Path -Parent $PSScriptRoot
-$TauriDir = Join-Path $RepoRoot "src-tauri"
 $MsixDir = Join-Path $RepoRoot "scripts\msix"
 $CertDir = Join-Path $MsixDir ".cert"
-$StagingDir = Join-Path $TauriDir "target\msix-staging"
-$OutDir = Join-Path $TauriDir "target\msix-out"
+$StagingDir = Join-Path $RepoRoot "target\msix-staging"
+$OutDir = Join-Path $RepoRoot "target\msix-out"
 
 $ArchMsix = @{ x64 = "x64"; arm64 = "arm64" }
+$RustTarget = @{ x64 = "x86_64-pc-windows-msvc"; arm64 = "aarch64-pc-windows-msvc" }
 
 # PackageFamilyName's "PublisherId" segment: SHA-256 of the UTF-16LE Publisher string,
 # first 64 bits, encoded 5 bits at a time in this base32-ish alphabet. Same algorithm
@@ -62,14 +64,24 @@ function Find-SdkTool([string]$Name) {
     return $found.FullName
 }
 
-$tauriConf = Get-Content (Join-Path $TauriDir "tauri.conf.json") -Raw | ConvertFrom-Json
-$Version = $tauriConf.version
+$cargoToml = Get-Content (Join-Path $RepoRoot "Cargo.toml") -Raw
+$Version = [regex]::Match($cargoToml, '(?m)^version = "([^"]+)"').Groups[1].Value
 $MsixVersion = "$Version.0"
 
 Write-Host "==> Radiocove v$Version ($Arch)" -ForegroundColor Cyan
 
-$ExeSrc = Join-Path $TauriDir "target\release\radiocove.exe"
-if (-not (Test-Path $ExeSrc)) { throw "Build output not found at $ExeSrc. Build it first (cargo build --release / npm run tauri build)." }
+# `cargo build --release` with no --target puts the exe straight in target\release,
+# built for the host architecture. Cross-compiling for the other arch (--target <triple>)
+# puts it under target\<triple>\release instead - so for arm64 that triple dir is required.
+$ExeSrc = Join-Path $RepoRoot "target\$($RustTarget[$Arch])\release\radiocove.exe"
+if (-not (Test-Path $ExeSrc)) {
+    $HostExeSrc = Join-Path $RepoRoot "target\release\radiocove.exe"
+    if ($Arch -eq "x64" -and (Test-Path $HostExeSrc)) {
+        $ExeSrc = $HostExeSrc
+    } else {
+        throw "Build output not found at $ExeSrc. Build it first: cargo build --release --target $($RustTarget[$Arch])."
+    }
+}
 
 Write-Host "==> Staging payload" -ForegroundColor Cyan
 if (Test-Path $StagingDir) { Remove-Item $StagingDir -Recurse -Force }
