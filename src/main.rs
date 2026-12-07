@@ -578,6 +578,7 @@ impl Radio {
         };
         if source.is_empty() {
             self.motion.show(None, &cancel);
+            self.motion.release(None, cx);
             cx.notify();
             return;
         }
@@ -593,6 +594,7 @@ impl Radio {
             let image = request.await.ok().flatten();
             let _ = this.update(cx, |radio, cx| {
                 radio.motion.show(image, &cancel);
+                radio.motion.release(None, cx);
                 cx.notify();
             });
         })

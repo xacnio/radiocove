@@ -37,6 +37,7 @@ pub struct Toast {
     hiding: Option<Instant>,
     born: Instant,
     hovered: bool,
+    drawn: bool,
 }
 
 impl Toast {
@@ -55,6 +56,7 @@ impl Toast {
             hiding: None,
             born: Instant::now(),
             hovered: false,
+            drawn: false,
         }
     }
 
@@ -105,7 +107,15 @@ impl Toasts {
     pub fn push(&mut self, mut toast: Toast) {
         self.next += 1;
         toast.id = self.next;
+        self.drop_missed();
         self.items.push(toast);
+    }
+
+    /// Toasts that ran out while the window was hidden are not shown afterwards.
+    fn drop_missed(&mut self) {
+        self.items.retain(|toast| {
+            toast.drawn || toast.update || toast.born.elapsed().as_secs_f32() < toast.duration
+        });
     }
 
     fn close(&mut self, id: u64) {
@@ -120,7 +130,9 @@ impl Toasts {
         let dt = self
             .ticked
             .map_or(0., |last| now.saturating_duration_since(last).as_secs_f32());
+        self.drop_missed();
         for toast in &mut self.items {
+            toast.drawn = true;
             if toast.hiding.is_none() && !toast.hovered {
                 toast.remaining -= dt;
                 if toast.remaining <= 0. {

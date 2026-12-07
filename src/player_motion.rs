@@ -119,6 +119,18 @@ impl PlayerMotion {
         }
     }
 
+    /// Frees replaced artwork; also needed while hidden, when nothing is drawn.
+    pub fn release(&mut self, mut window: Option<&mut Window>, cx: &mut App) {
+        for frame in self.retired_frames.drain(..) {
+            cx.drop_image(frame, window.as_deref_mut());
+        }
+        for image in self.retired.drain(..) {
+            for part in [image.backdrop, image.picture, image.tile].into_iter().chain(image.hub) {
+                cx.drop_image(part, window.as_deref_mut());
+            }
+        }
+    }
+
     fn retire(&mut self, layer: Layer) {
         self.retired.push(layer.art);
         self.retired_frames.extend(layer.disc.into_iter().chain(layer.hub));
@@ -189,17 +201,7 @@ impl PlayerMotion {
                 }
             }
         }
-        for frame in self.retired_frames.drain(..) {
-            cx.drop_image(frame, Some(window));
-        }
-        for image in self.retired.drain(..) {
-            cx.drop_image(image.backdrop, Some(window));
-            cx.drop_image(image.picture, Some(window));
-            cx.drop_image(image.tile, Some(window));
-            if let Some(hub) = image.hub {
-                cx.drop_image(hub, Some(window));
-            }
-        }
+        self.release(Some(window), cx);
 
         // Spinner frames arrive late, so draw a little past the entrance.
         let transitioning = (elapsed < DISC_INTRO + 0.3 && !self.layers.is_empty())
