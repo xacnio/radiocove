@@ -167,6 +167,19 @@ impl Desktop {
         show(window, self.hwnd, cx);
     }
 
+    /// GPUI's `zoom_window` only ever maximizes on Windows.
+    pub fn toggle_maximize(&self, window: &mut Window) {
+        #[cfg(windows)]
+        if let Some(hwnd) = self.hwnd.filter(|_| window.is_maximized()) {
+            use windows_sys::Win32::UI::WindowsAndMessaging::{ShowWindowAsync, SW_RESTORE};
+            unsafe {
+                ShowWindowAsync(hwnd as _, SW_RESTORE);
+            }
+            return;
+        }
+        window.zoom_window();
+    }
+
     pub fn hide(&self, cx: &App) -> bool {
         #[cfg(windows)]
         if self._tray.is_some() {

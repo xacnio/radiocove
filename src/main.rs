@@ -743,7 +743,7 @@ impl Radio {
         }
     }
 
-    fn titlebar(&self, cx: &Context<Self>) -> Div {
+    fn titlebar(&self, maximized: bool, cx: &Context<Self>) -> Div {
         let p = &self.palette;
         div()
             .flex()
@@ -793,8 +793,10 @@ impl Radio {
                             })),
                     )
                     .child(
-                        self.window_button("maximize", "square")
-                            .on_click(|_, window, _| window.zoom_window()),
+                        self.window_button("maximize", if maximized { "restore" } else { "square" })
+                            .on_click(cx.listener(|this, _, window, _| {
+                                this.desktop.toggle_maximize(window)
+                            })),
                     )
                     .child(self.window_button("close", "x").on_click(cx.listener(
                         |this, _, window, cx| {
@@ -2255,7 +2257,7 @@ impl Render for Radio {
             .text_color(self.palette.text)
             .font_family("Manrope")
             .text_sm()
-            .when(custom_titlebar, |root| root.child(self.titlebar(cx)))
+            .when(custom_titlebar, |root| root.child(self.titlebar(window.is_maximized(), cx)))
             .child(
                 div()
                     .flex()
