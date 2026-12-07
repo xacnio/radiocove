@@ -1,10 +1,10 @@
 <div align="center">
-  <img src="public/icon.svg" alt="Radiocove" width="100" height="100">
+  <img src="docs/icon.svg" alt="Radiocove" width="100" height="100">
   <h1>Radiocove</h1>
-  <p>Desktop radio client built with Tauri 2 + React</p>
+  <p>Desktop radio client built with Rust + GPUI</p>
 
   [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
-  [![Version](https://img.shields.io/badge/version-1.3.1-blue)](https://github.com/xacnio/radiocove/releases)
+  [![Version](https://img.shields.io/badge/version-1.4.0-blue)](https://github.com/xacnio/radiocove/releases)
   [![Website](https://img.shields.io/badge/website-radiocove-1db954)](https://xacnio.github.io/radiocove/)
 
   [<img src="https://get.microsoft.com/images/en-us%20dark.svg" alt="Get it from Microsoft Store" width="200"/>](https://apps.microsoft.com/detail/9NKTF92G6XFQ)
@@ -34,7 +34,7 @@ Grab the latest build from [Releases](https://github.com/xacnio/radiocove/releas
 | Linux | x64 | `.deb`, `.rpm`, `.AppImage` | [Releases](https://github.com/xacnio/radiocove/releases/latest) |
 | Linux | ARM64 | `.deb`, `.rpm` | [Releases](https://github.com/xacnio/radiocove/releases/latest) |
 
-Windows 7/8 is not supported (no WebView2).
+Windows 7/8 is not supported. The in-app browser needs the WebView2 Runtime on Windows; Linux needs a Vulkan driver.
 
 ## Screenshots
 
@@ -60,7 +60,7 @@ Windows 7/8 is not supported (no WebView2).
 - Add custom stations via stream URL or built-in browser detection
 - Favorites, drag & drop manual sorting
 - Quick Image — auto-fetch station artwork from the web
-- Built-in browser — visit any website and auto-detect playing streams
+- Built-in browser (Windows and macOS) — visit any website and auto-detect playing streams
 - Browse and import from 50,000+ stations via [radio-browser.info](https://www.radio-browser.info) — filter by country, language, genre
 
 **🎵 Playback & Audio**
@@ -84,7 +84,7 @@ Windows 7/8 is not supported (no WebView2).
 
 **🌍 Internationalization**
 - Multi-language interface (English, Türkçe, Deutsch)
-- All UI text and tooltips localized, including native splash screen
+- All UI text and tooltips localized
 
 **💻 Platform Integration**
 - OS media transport controls (Windows SMTC, macOS/Linux MPRIS)
@@ -95,14 +95,30 @@ Windows 7/8 is not supported (no WebView2).
 
 ## Build from source
 
+The app is native Rust with [GPUI](https://www.gpui.rs). It needs [Rust](https://rustup.rs/); on Windows also the MSVC build tools, and the WebView2 Runtime for the in-app browser.
+
 ```bash
 git clone https://github.com/xacnio/radiocove
 cd radiocove
-npm install
-npm run tauri dev
+cargo run --locked
 ```
 
-Requires [Rust](https://rustup.rs/), [Node.js](https://nodejs.org/), and platform-specific deps for Tauri — see [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/).
+To open a separate station library, pass its JSON file as the first argument.
+
+Installers for every platform are built by [the Build workflow](.github/workflows/build.yml). The version number comes from `Cargo.toml`.
+
+### Project layout
+
+| Path | Contents |
+| :--- | :--- |
+| `src/` | Interface and platform integration |
+| `src/backend/` | Playback engine, station library, settings, song recognition |
+| `assets/` | Icons, fonts, translations, theme colors |
+| `vendor/` | Patched dependencies |
+| `packaging/` | Installer settings and the script that builds installers |
+| `scripts/` | Update manifest and Microsoft Store packaging |
+| `website/` | Project website |
+| `docs/` | Screenshots |
 
 ## Disclaimer
 
@@ -118,7 +134,7 @@ Users can share station lists via backup files. We take no responsibility for sh
 | :--- | :--- | :--- |
 | [SongRec](https://github.com/marin-m/SongRec) | Open-source Shazam client and library | GPL-3.0 |
 | [radio-browser.info](https://www.radio-browser.info) | Community-driven radio station database | GPL-3.0 |
-| [Tauri](https://tauri.app) | Lightweight desktop app framework | MIT |
+| [GPUI](https://www.gpui.rs) | GPU-accelerated UI framework for Rust | Apache-2.0 |
 | [Symphonia](https://github.com/pdeljanov/Symphonia) | Pure Rust audio decoding library | MPL-2.0 |
 | [discord-rich-presence](https://github.com/vionya/discord-rich-presence) | Discord Rich Presence library for Rust | MIT |
 
