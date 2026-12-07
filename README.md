@@ -34,7 +34,7 @@ Grab the latest build from [Releases](https://github.com/xacnio/radiocove/releas
 | Linux | x64 | `.deb`, `.rpm`, `.AppImage` | [Releases](https://github.com/xacnio/radiocove/releases/latest) |
 | Linux | ARM64 | `.deb`, `.rpm` | [Releases](https://github.com/xacnio/radiocove/releases/latest) |
 
-Windows 7/8 is not supported. The in-app browser needs the WebView2 Runtime on Windows; Linux needs a Vulkan driver.
+Windows needs 10 version 1803 or later (7 and 8 are not supported). The in-app browser also needs the WebView2 Runtime; Linux needs a Vulkan driver.
 
 ## Screenshots
 
