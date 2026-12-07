@@ -367,6 +367,7 @@
         "preset_vocal": "Vocal"
     },
     "app": {
+        "noMetal": "This device has no Metal graphics support, so Radiocove cannot open. This is usual in virtual machines.",
         "browser": "Browser",
         "httpWarningTitle": "Insecure Connection",
         "httpWarningMsg": "This site does not use an encrypted connection (HTTPS).\n{{url}}",

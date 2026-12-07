@@ -367,6 +367,7 @@
         "preset_vocal": "Vokal"
     },
     "app": {
+        "noMetal": "Bu cihazda Metal grafik desteği olmadığı için Radiocove açılamıyor. Sanal makinelerde bu normaldir.",
         "browser": "Tarayıcı",
         "httpWarningTitle": "Güvensiz Bağlantı",
         "httpWarningMsg": "Bu site şifreli bağlantı (HTTPS) kullanmıyor.\n{{url}}",

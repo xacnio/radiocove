@@ -6062,6 +6062,7 @@ dependencies = [
  "ksni",
  "lb-wry",
  "libc",
+ "metal",
  "minisign-verify",
  "objc",
  "raw-window-handle",

@@ -367,6 +367,7 @@
         "preset_vocal": "Gesang"
     },
     "app": {
+        "noMetal": "Dieses Gerät unterstützt die Metal-Grafik nicht, daher kann Radiocove nicht gestartet werden. In virtuellen Maschinen ist das üblich.",
         "browser": "Browser",
         "httpWarningTitle": "Unsichere Verbindung",
         "httpWarningMsg": "Diese Website verwendet keine verschlüsselte Verbindung (HTTPS).\n{{url}}",

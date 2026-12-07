@@ -2333,6 +2333,19 @@ impl Render for Radio {
     }
 }
 
+#[cfg(target_os = "macos")]
+fn report_missing_metal() {
+    let texts = shared::translations(None);
+    let message = texts["app"]["noMetal"].as_str().unwrap_or_default();
+    tracing::error!("{message}");
+    let script = "on run argv
+display alert \"Radiocove\" message (item 1 of argv) as critical
+end run";
+    let _ = std::process::Command::new("/usr/bin/osascript")
+        .args(["-e", script, message])
+        .status();
+}
+
 fn main() -> anyhow::Result<()> {
     #[cfg(target_os = "linux")]
     if image_search::helper::run_if_requested() {
@@ -2355,6 +2368,12 @@ fn main() -> anyhow::Result<()> {
     let (show_requested, show_requests) = async_channel::unbounded();
     if !instance::acquire(&handle, show_requested) {
         return Ok(());
+    }
+    // GPUI exits without a word when there is no Metal device, as in most virtual machines.
+    #[cfg(target_os = "macos")]
+    if metal::Device::all().is_empty() {
+        report_missing_metal();
+        std::process::exit(1);
     }
     let data = shared::data_directory().unwrap_or_else(|| PathBuf::from("."));
     let existing_install = data.join("settings.json").exists();
