@@ -2,7 +2,7 @@
 name = "radiocove"
 description = "Radiocove internet radio player"
 authors = ["xacnio"]
-version = "1.4.2"
+version = "1.4.3"
 edition = "2021"
 license = "GPL-3.0-only"
 publish = false
