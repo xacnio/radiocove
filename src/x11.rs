@@ -35,6 +35,12 @@ fn cardinals(connection: &RustConnection, window: Window, name: &str) -> Vec<u32
         .unwrap_or_default()
 }
 
+/// Waits until the server has handled every request sent so far. The connection is dropped
+/// right after, and a server may discard requests still pending from a closed client.
+fn sync(connection: &RustConnection) -> Option<()> {
+    connection.get_input_focus().ok()?.reply().ok().map(drop)
+}
+
 fn main_window(connection: &RustConnection, root: Window) -> Option<Window> {
     if let Some(window) = MAIN.get() {
         return Some(*window);
@@ -69,7 +75,18 @@ pub fn hide() -> bool {
         };
         let mask = EventMask::SUBSTRUCTURE_REDIRECT | EventMask::SUBSTRUCTURE_NOTIFY;
         connection.send_event(false, root, mask, event).ok()?;
-        connection.flush().ok()
+        sync(&connection)?;
+        // Some window managers ignore the withdraw and keep the window listed; put it back
+        // then, so the caller falls back to a plain minimize or close.
+        for _ in 0..30 {
+            if !cardinals(&connection, root, "_NET_CLIENT_LIST").contains(&window) {
+                return Some(());
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        connection.map_window(window).ok()?;
+        sync(&connection);
+        None
     };
     hidden().is_some()
 }
@@ -88,7 +105,7 @@ pub fn show() {
         let event = ClientMessageEvent::new(32, window, active, [2, 0, 0, 0, 0]);
         let mask = EventMask::SUBSTRUCTURE_REDIRECT | EventMask::SUBSTRUCTURE_NOTIFY;
         connection.send_event(false, root, mask, event).ok()?;
-        connection.flush().ok()
+        sync(&connection)
     };
     let _ = shown();
 }

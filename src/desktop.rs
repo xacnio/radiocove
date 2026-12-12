@@ -1290,6 +1290,16 @@ mod linux {
             self.icon.clone()
         }
 
+        fn watcher_online(&self) {
+            READY.store(true, std::sync::atomic::Ordering::Relaxed);
+        }
+
+        fn watcher_offline(&self, _reason: ksni::OfflineReason) -> bool {
+            // Without a tray host a hidden window could not be brought back.
+            READY.store(false, std::sync::atomic::Ordering::Relaxed);
+            true
+        }
+
         fn activate(&mut self, x: i32, y: i32) {
             // Some hosts (Wayland) give no position: then the corner is used.
             let anchor = (x != 0 || y != 0).then_some((x as f32, y as f32, 0., 0.));
