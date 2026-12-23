@@ -622,6 +622,7 @@ pub fn render(radio: &Radio, cx: &Context<Radio>) -> Div {
         )
         .child(
             div()
+                .w_full()
                 .mt_8()
                 .flex()
                 .flex_wrap()
