@@ -221,6 +221,8 @@
         "skipAdsWarning": "Not: Her radyo istasyonu için çalışmayabilir.",
         "discordRpc": "Discord Rich Presence",
         "discordRpcDesc": "Discord'da ne dinlediğinizi gösterin",
+        "androidApp": "Android Uygulaması",
+        "developer": "Geliştirici",
         "website": "Web Sitesi"
     },
     "ctx": {

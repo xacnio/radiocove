@@ -644,6 +644,14 @@ pub fn render(radio: &Radio, cx: &Context<Radio>) -> Div {
                     label("website", "Website"),
                     "https://xacnio.github.io/radiocove/",
                 ))
+                .child(link_button(
+                    radio,
+                    cx,
+                    "android",
+                    "smartphone",
+                    label("androidApp", "Android App"),
+                    "https://github.com/xacnio/radiocove-mobile",
+                ))
                 .children((!packaged).then_some(check_button)),
         )
         .children(packaged.then(|| {
@@ -1077,6 +1085,65 @@ pub fn render(radio: &Radio, cx: &Context<Radio>) -> Div {
                                     }))
                             },
                         )),
+                ),
+        )
+        .child(
+            div()
+                .flex()
+                .flex_col()
+                .gap_4()
+                .child(section_title(radio, "user", label("developer", "Developer")))
+                .child(
+                    div()
+                        .id("developer")
+                        .group("developer")
+                        .flex()
+                        .items_center()
+                        .gap_4()
+                        .px_5()
+                        .py_4()
+                        .rounded_2xl()
+                        .cursor_pointer()
+                        .bg(alpha(p.secondary, 0.4))
+                        .border_1()
+                        .border_color(alpha(p.border, 0.4))
+                        .hover(|style| style.bg(p.hover))
+                        .child(
+                            div()
+                                .size(px(40.))
+                                .rounded_full()
+                                .flex()
+                                .items_center()
+                                .justify_center()
+                                .bg(alpha(p.accent, 0.1))
+                                .child(icon("github", 18., p.accent)),
+                        )
+                        .child(
+                            div()
+                                .flex_1()
+                                .min_w_0()
+                                .child(
+                                    div()
+                                        .text_sm()
+                                        .font_weight(FontWeight::BOLD)
+                                        .group_hover("developer", |style| style.text_color(p.accent))
+                                        .child("xacnio"),
+                                )
+                                .child(
+                                    div()
+                                        .mt(px(2.))
+                                        .text_size(px(11.))
+                                        .text_color(p.subtle)
+                                        .child("github.com/xacnio"),
+                                ),
+                        )
+                        .child(
+                            icon("external-link", 14., alpha(p.subtle, 0.4))
+                                .group_hover("developer", |style| style.text_color(p.accent)),
+                        )
+                        .on_click(cx.listener(|this, _, window, cx| {
+                            this.open_browser(Some("https://github.com/xacnio"), window, cx)
+                        })),
                 ),
         )
         .child(

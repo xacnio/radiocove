@@ -221,6 +221,8 @@
         "skipAdsWarning": "Note: May not work for every radio station.",
         "discordRpc": "Discord Rich Presence",
         "discordRpcDesc": "Show what you're listening to on Discord",
+        "androidApp": "Android App",
+        "developer": "Developer",
         "website": "Website"
     },
     "ctx": {

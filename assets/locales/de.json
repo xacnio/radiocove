@@ -221,6 +221,8 @@
         "skipAdsWarning": "Hinweis: Funktioniert möglicherweise nicht für jeden Radiosender.",
         "discordRpc": "Discord Rich Presence",
         "discordRpcDesc": "Zeigen Sie auf Discord, was Sie hören",
+        "androidApp": "Android-App",
+        "developer": "Entwickler",
         "website": "Website"
     },
     "ctx": {
