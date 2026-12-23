@@ -16,6 +16,8 @@ const REPOSITORY: &str = "xacnio/radiocove";
 /// Newest release that did not record which version's notes had been shown.
 const BEFORE_WHATS_NEW_SETTING: &str = "1.3.1";
 const GREEN: u32 = 0x22c55e;
+pub const SPONSOR_URL: &str = "https://github.com/sponsors/xacnio";
+pub const PINK: Rgba = Rgba { r: 0.957, g: 0.447, b: 0.714, a: 1. };
 
 #[derive(Clone, Copy, PartialEq, Default)]
 pub enum Status {
@@ -642,7 +644,7 @@ pub fn render(radio: &Radio, cx: &Context<Radio>) -> Div {
                     "website",
                     "globe",
                     label("website", "Website"),
-                    "https://xacnio.github.io/radiocove/",
+                    "https://radiocove.xacnio.dev/",
                 ))
                 .child(link_button(
                     radio,
@@ -950,13 +952,122 @@ pub fn render(radio: &Radio, cx: &Context<Radio>) -> Div {
         ),
     ];
 
+    let developer = div()
+        .flex()
+        .flex_col()
+        .gap_4()
+        .child(section_title(radio, "user", label("developer", "Developer")))
+        .child(
+            div()
+                .id("developer")
+                .group("developer")
+                .flex()
+                .items_center()
+                .gap_4()
+                .px_5()
+                .py_4()
+                .rounded_2xl()
+                .cursor_pointer()
+                .bg(alpha(p.secondary, 0.4))
+                .border_1()
+                .border_color(alpha(p.border, 0.4))
+                .hover(|style| style.bg(p.hover))
+                .child(
+                    div()
+                        .size(px(40.))
+                        .rounded_full()
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .bg(alpha(p.accent, 0.1))
+                        .child(icon("github", 18., p.accent)),
+                )
+                .child(
+                    div()
+                        .flex_1()
+                        .min_w_0()
+                        .child(
+                            div()
+                                .text_sm()
+                                .font_weight(FontWeight::BOLD)
+                                .group_hover("developer", |style| style.text_color(p.accent))
+                                .child("Alperen Çetin"),
+                        )
+                        .child(
+                            div()
+                                .mt(px(2.))
+                                .text_size(px(11.))
+                                .text_color(p.subtle)
+                                .child("@xacnio"),
+                        ),
+                )
+                .child(
+                    icon("external-link", 14., alpha(p.subtle, 0.4))
+                        .group_hover("developer", |style| style.text_color(p.accent)),
+                )
+                .on_click(cx.listener(|this, _, window, cx| {
+                    this.open_browser(Some("https://github.com/xacnio"), window, cx)
+                })),
+        )
+        .child(
+            div()
+                .id("sponsor")
+                .group("sponsor")
+                .flex()
+                .items_center()
+                .gap_4()
+                .px_5()
+                .py_4()
+                .rounded_2xl()
+                .cursor_pointer()
+                .bg(alpha(PINK, 0.06))
+                .border_1()
+                .border_color(alpha(PINK, 0.2))
+                .hover(|style| style.bg(alpha(PINK, 0.12)))
+                .child(
+                    div()
+                        .size(px(40.))
+                        .rounded_full()
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .bg(alpha(PINK, 0.12))
+                        .child(icon("heart-filled", 18., PINK)),
+                )
+                .child(
+                    div()
+                        .flex_1()
+                        .min_w_0()
+                        .child(
+                            div()
+                                .text_sm()
+                                .font_weight(FontWeight::BOLD)
+                                .group_hover("sponsor", |style| style.text_color(PINK))
+                                .child(label("sponsor", "Sponsor on GitHub")),
+                        )
+                        .child(
+                            div()
+                                .mt(px(2.))
+                                .text_size(px(11.))
+                                .text_color(p.subtle)
+                                .child(label("sponsorDesc", "Support Radiocove's development")),
+                        ),
+                )
+                .child(
+                    icon("external-link", 14., alpha(p.subtle, 0.4))
+                        .group_hover("sponsor", |style| style.text_color(PINK)),
+                )
+                .on_click(|_, _, cx| cx.open_url(SPONSOR_URL)),
+        );
+
     div()
         .flex()
         .flex_col()
         .gap_10()
         .child(hero)
+        .child(developer)
         .child(history)
-        .child(
+        .children((!packaged).then(|| {
             div()
                 .flex()
                 .flex_col()
@@ -999,8 +1110,8 @@ pub fn render(radio: &Radio, cx: &Context<Radio>) -> Div {
                                     cx.notify();
                                 })),
                         ),
-                ),
-        )
+                )
+        }))
         .child(
             div()
                 .flex()
@@ -1085,65 +1196,6 @@ pub fn render(radio: &Radio, cx: &Context<Radio>) -> Div {
                                     }))
                             },
                         )),
-                ),
-        )
-        .child(
-            div()
-                .flex()
-                .flex_col()
-                .gap_4()
-                .child(section_title(radio, "user", label("developer", "Developer")))
-                .child(
-                    div()
-                        .id("developer")
-                        .group("developer")
-                        .flex()
-                        .items_center()
-                        .gap_4()
-                        .px_5()
-                        .py_4()
-                        .rounded_2xl()
-                        .cursor_pointer()
-                        .bg(alpha(p.secondary, 0.4))
-                        .border_1()
-                        .border_color(alpha(p.border, 0.4))
-                        .hover(|style| style.bg(p.hover))
-                        .child(
-                            div()
-                                .size(px(40.))
-                                .rounded_full()
-                                .flex()
-                                .items_center()
-                                .justify_center()
-                                .bg(alpha(p.accent, 0.1))
-                                .child(icon("github", 18., p.accent)),
-                        )
-                        .child(
-                            div()
-                                .flex_1()
-                                .min_w_0()
-                                .child(
-                                    div()
-                                        .text_sm()
-                                        .font_weight(FontWeight::BOLD)
-                                        .group_hover("developer", |style| style.text_color(p.accent))
-                                        .child("xacnio"),
-                                )
-                                .child(
-                                    div()
-                                        .mt(px(2.))
-                                        .text_size(px(11.))
-                                        .text_color(p.subtle)
-                                        .child("github.com/xacnio"),
-                                ),
-                        )
-                        .child(
-                            icon("external-link", 14., alpha(p.subtle, 0.4))
-                                .group_hover("developer", |style| style.text_color(p.accent)),
-                        )
-                        .on_click(cx.listener(|this, _, window, cx| {
-                            this.open_browser(Some("https://github.com/xacnio"), window, cx)
-                        })),
                 ),
         )
         .child(

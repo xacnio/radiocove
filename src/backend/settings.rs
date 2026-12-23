@@ -67,6 +67,8 @@ pub struct Settings {
     pub player_panel_width: Option<f32>,
     #[serde(default)]
     pub browser_panel_width: Option<f32>,
+    #[serde(default)]
+    pub sponsor_dismissed: bool,
 }
 
 fn default_skip_ads() -> bool {
@@ -122,6 +124,7 @@ impl Default for Settings {
             library_panel_width: None,
             player_panel_width: None,
             browser_panel_width: None,
+            sponsor_dismissed: false,
         }
     }
 }

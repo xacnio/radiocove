@@ -30,7 +30,9 @@
         "allCountries": "All Countries",
         "cities": "Locations",
         "languages": "Languages",
-        "searchLanguage": "Search language..."
+        "searchLanguage": "Search language...",
+        "sponsorTitle": "Support Radiocove",
+        "sponsorText": "Enjoying the app? Sponsor its development on GitHub."
     },
     "playing": {
         "connecting": "CONNECTING...",
@@ -223,7 +225,9 @@
         "discordRpcDesc": "Show what you're listening to on Discord",
         "androidApp": "Android App",
         "developer": "Developer",
-        "website": "Website"
+        "website": "Website",
+        "sponsor": "Sponsor on GitHub",
+        "sponsorDesc": "Support Radiocove's development"
     },
     "ctx": {
         "play": "Play",

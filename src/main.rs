@@ -953,6 +953,7 @@ impl Radio {
     }
 
     fn sidebar(&self, cx: &mut Context<Self>) -> Div {
+        let sponsor = (!self.settings.sponsor_dismissed).then(|| self.sponsor_card(cx));
         let p = &self.palette;
         let nav = |view, id, key, fallback, symbol, footer| {
             let active = self.view == view && self.filter.is_none();
@@ -1079,6 +1080,7 @@ impl Radio {
                     .flex()
                     .flex_col()
                     .gap(px(2.))
+                    .children(sponsor)
                     .child(nav(
                         View::History,
                         "identified",
@@ -1094,6 +1096,66 @@ impl Radio {
                         "Settings",
                         "settings",
                         true,
+                    )),
+            )
+    }
+
+    fn sponsor_card(&self, cx: &mut Context<Self>) -> Stateful<Div> {
+        let p = &self.palette;
+        let pink = about::PINK;
+        div()
+            .id("sponsor-card")
+            .mb_2()
+            .p_3()
+            .rounded_lg()
+            .cursor_pointer()
+            .bg(alpha(pink, 0.08))
+            .border_1()
+            .border_color(alpha(pink, 0.2))
+            .hover(|card| card.bg(alpha(pink, 0.14)))
+            .on_click(|_, _, cx| cx.open_url(about::SPONSOR_URL))
+            .child(
+                div()
+                    .flex()
+                    .items_start()
+                    .gap_2()
+                    .child(div().pt(px(1.)).child(icon("heart-filled", 14., pink)))
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .text_xs()
+                            .font_weight(FontWeight::BOLD)
+                            .text_color(p.text)
+                            .child(self.label("sidebar", "sponsorTitle", "Support Radiocove")),
+                    )
+                    .child(
+                        div()
+                            .id("sponsor-dismiss")
+                            .flex()
+                            .items_center()
+                            .justify_center()
+                            .size(px(20.))
+                            .flex_shrink_0()
+                            .rounded_md()
+                            .hover(|button| button.bg(p.hover))
+                            .child(icon("x", 12., p.subtle))
+                            .on_click(cx.listener(|this, _, _, cx| {
+                                cx.stop_propagation();
+                                this.save_settings(|settings| settings.sponsor_dismissed = true);
+                                cx.notify();
+                            })),
+                    ),
+            )
+            .child(
+                div()
+                    .mt_1()
+                    .text_size(px(11.))
+                    .text_color(p.subtle)
+                    .child(self.label(
+                        "sidebar",
+                        "sponsorText",
+                        "Enjoying the app? Sponsor its development on GitHub.",
                     )),
             )
     }

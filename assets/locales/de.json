@@ -30,7 +30,9 @@
         "allCountries": "Alle Länder",
         "cities": "Standorte",
         "languages": "Sprachen",
-        "searchLanguage": "Sprache suchen..."
+        "searchLanguage": "Sprache suchen...",
+        "sponsorTitle": "Unterstützen",
+        "sponsorText": "Gefällt dir die App? Unterstütze die Entwicklung über GitHub Sponsors."
     },
     "playing": {
         "connecting": "VERBINDEN...",
@@ -223,7 +225,9 @@
         "discordRpcDesc": "Zeigen Sie auf Discord, was Sie hören",
         "androidApp": "Android-App",
         "developer": "Entwickler",
-        "website": "Website"
+        "website": "Website",
+        "sponsor": "Auf GitHub unterstützen",
+        "sponsorDesc": "Unterstütze die Entwicklung von Radiocove"
     },
     "ctx": {
         "play": "Abspielen",

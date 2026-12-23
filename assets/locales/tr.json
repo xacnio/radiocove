@@ -30,7 +30,9 @@
         "allCountries": "Tüm Ülkeler",
         "cities": "Konumlar",
         "languages": "Diller",
-        "searchLanguage": "Dil ara..."
+        "searchLanguage": "Dil ara...",
+        "sponsorTitle": "Destek ol",
+        "sponsorText": "Radiocove'u sevdiysen GitHub Sponsors ile geliştirilmesine destek olabilirsin."
     },
     "playing": {
         "connecting": "BAĞLANIYOR...",
@@ -223,7 +225,9 @@
         "discordRpcDesc": "Discord'da ne dinlediğinizi gösterin",
         "androidApp": "Android Uygulaması",
         "developer": "Geliştirici",
-        "website": "Web Sitesi"
+        "website": "Web Sitesi",
+        "sponsor": "GitHub'da destek ol",
+        "sponsorDesc": "Radiocove'un geliştirilmesine destek ol"
     },
     "ctx": {
         "play": "Çal",
