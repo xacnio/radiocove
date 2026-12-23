@@ -16,16 +16,18 @@ function AssetLink({ asset, label, badge }) {
   return (
     <a
       href={asset.url}
-      className="flex items-center justify-between gap-2 text-sm rounded-md border border-stone-700/80 px-3 py-2 hover:border-accent-500/60 hover:bg-accent-500/5 transition-colors group"
+      className="flex items-center justify-between gap-3 text-sm rounded-lg border border-stone-700/80 px-3.5 py-2.5 hover:border-accent-500/60 hover:bg-accent-500/5 transition-colors group"
     >
-      <span className="flex items-center gap-2 min-w-0 text-stone-300 group-hover:text-stone-100">
+      <span className="flex items-center gap-2.5 min-w-0 text-stone-300 group-hover:text-stone-100">
         <FiDownload size={14} className="shrink-0 text-stone-500 group-hover:text-accent-400" />
-        <span className="truncate">{label}</span>
-        {badge && (
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
+          <span className="leading-snug">{label}</span>
+          {badge && (
           <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wide text-accent-400 bg-accent-500/10 border border-accent-500/30 rounded px-1.5 py-0.5">
             {badge}
           </span>
-        )}
+          )}
+        </span>
       </span>
       <span className="shrink-0 text-xs text-stone-500">{formatBytes(asset.size)}</span>
     </a>
@@ -45,20 +47,20 @@ export default function Download({ latestRelease, latestAndroid }) {
         {latestRelease ? t("download.latestRelease")(latestRelease.name) : t("download.noRelease")}
       </p>
 
-      <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="mt-8 grid md:grid-cols-2 gap-5">
         {PLATFORM_KEYS.map((key) => {
           const p = platforms[key];
           const android = key === "android";
           const source = android ? latestAndroid : latestRelease;
           const assets = sortAssetsByArch((source?.downloads ?? []).filter((d) => d.platform === key));
           return (
-            <div key={key} className="rounded-xl border border-stone-800 bg-stone-900/60 p-5 flex flex-col">
+            <div key={key} className="rounded-xl border border-stone-800 bg-stone-900/60 p-6 flex flex-col">
               <div className="flex items-baseline justify-between gap-2">
                 <h3 className="font-semibold text-stone-100">{p.label}</h3>
                 {android && source && <span className="text-xs font-mono text-stone-500">{source.tag}</span>}
               </div>
               <p className="text-xs text-stone-500 mt-1 mb-4">{p.note}</p>
-              <div className="mt-auto flex flex-col gap-2">
+              <div className="mt-auto flex flex-col gap-2.5">
                 {key === "windows" && (
                   <a href={MS_STORE_URL} target="_blank" rel="noreferrer" className="inline-block mb-1">
                     <img src={msStoreBadgeUrl(lang)} alt={t("download.msStore")} width={180} className="h-auto" />
