@@ -14,9 +14,12 @@ export default function Footer() {
           Alperen Çetin
         </a>
       </span>
-      <div className="flex items-center gap-5">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
         <a href="https://github.com/xacnio/radiocove" target="_blank" rel="noreferrer" className="hover:text-stone-300 transition-colors">
           {t("footer.github")}
+        </a>
+        <a href="https://github.com/xacnio/radiocove-mobile" target="_blank" rel="noreferrer" className="hover:text-stone-300 transition-colors">
+          {t("footer.android")}
         </a>
         <a href="https://github.com/xacnio/radiocove/issues" target="_blank" rel="noreferrer" className="hover:text-stone-300 transition-colors">
           {t("footer.issues")}

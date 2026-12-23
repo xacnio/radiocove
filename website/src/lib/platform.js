@@ -1,3 +1,7 @@
+export const DESKTOP_REPO_URL = "https://github.com/xacnio/radiocove";
+export const ANDROID_REPO_URL = "https://github.com/xacnio/radiocove-mobile";
+export const ANDROID_ABIS = ["arm64-v8a", "universal", "armeabi-v7a", "x86_64"];
+
 export const MS_STORE_URL = "https://apps.microsoft.com/detail/9NKTF92G6XFQ";
 
 const MS_STORE_BADGE_LANG = { en: "en-us", tr: "tr", de: "de" };
@@ -10,6 +14,8 @@ export function msStoreBadgeUrl(lang) {
 export function detectPlatform() {
   if (typeof navigator === "undefined") return "windows";
   const ua = navigator.userAgent;
+  if (/Android/.test(ua)) return "android";
+  if (/iPhone|iPad|iPod/.test(ua)) return "ios";
   if (/Mac/.test(ua)) return "macos";
   if (/Linux/.test(ua) && !/Android/.test(ua)) return "linux";
   return "windows";
@@ -29,6 +35,9 @@ export async function detectArch() {
 
 // x64/universal first, arm64 last, to avoid mistaken downloads by default.
 export function sortAssetsByArch(assets) {
+  if (assets.some((a) => a.platform === "android")) {
+    return [...assets].sort((a, b) => ANDROID_ABIS.indexOf(a.arch) - ANDROID_ABIS.indexOf(b.arch));
+  }
   return [...assets].sort((a, b) => (a.arch === "arm64" ? 1 : 0) - (b.arch === "arm64" ? 1 : 0));
 }
 
@@ -38,7 +47,7 @@ export function formatBytes(bytes) {
   return mb >= 1 ? `${mb.toFixed(1)} MB` : `${(bytes / 1024).toFixed(0)} KB`;
 }
 
-const ASSET_EXTS = ["exe", "msi", "dmg", "deb", "rpm", "appimage"];
+const ASSET_EXTS = ["exe", "msi", "dmg", "deb", "rpm", "appimage", "apk"];
 
 // Returns a key into locale `download.assetLabels`, or null if unrecognized.
 export function assetExt(name) {

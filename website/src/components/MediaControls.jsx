@@ -18,12 +18,14 @@ export default function MediaControls() {
       <p className="mt-2 text-stone-400 max-w-lg">{t("mediaControls.desc")}</p>
       <div className="mt-8 rounded-xl border border-stone-800 divide-y divide-stone-800 overflow-hidden">
         {rows.map((row) => (
-          <div key={row.action} className="flex items-center gap-6 px-5 py-3.5 bg-stone-900/40">
-            <div className="w-20 shrink-0">
+          <div key={row.action} className="flex items-center gap-4 sm:gap-6 px-4 sm:px-5 py-3.5 bg-stone-900/40">
+            <div className="sm:w-20 shrink-0">
               <Pill>{row.glyph}</Pill>
             </div>
-            <div className="text-sm text-stone-200 w-56 shrink-0">{row.action}</div>
-            <div className="text-sm text-stone-500">{row.result}</div>
+            <div className="min-w-0 flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-6">
+              <div className="text-sm text-stone-200 sm:w-56 shrink-0">{row.action}</div>
+              <div className="text-sm text-stone-500">{row.result}</div>
+            </div>
           </div>
         ))}
       </div>

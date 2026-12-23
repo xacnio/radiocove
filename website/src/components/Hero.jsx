@@ -4,9 +4,9 @@ import { detectPlatform, detectArch, sortAssetsByArch, MS_STORE_URL, msStoreBadg
 import { useLanguage } from "../lib/LanguageContext.jsx";
 import Screenshot from "./Screenshot.jsx";
 
-const ARCH_LABELS = { x64: "x64", arm64: "ARM64", universal: "Universal" };
+const ARCH_LABELS = { x64: "x64", arm64: "ARM64", universal: "Universal", "arm64-v8a": "ARM64", "armeabi-v7a": "ARMv7", x86_64: "x86-64" };
 
-export default function Hero({ latestVersion, downloads = [] }) {
+export default function Hero({ latestVersion, androidVersion, downloads = [] }) {
   const { t, lang } = useLanguage();
   const [platform, setPlatform] = useState("windows");
   const [arch, setArch] = useState(null);
@@ -19,19 +19,22 @@ export default function Hero({ latestVersion, downloads = [] }) {
   }, []);
 
   const assets = sortAssetsByArch(downloads.filter((d) => d.platform === platform));
-  const selected = (arch && assets.find((d) => d.arch === arch)) ?? assets[0];
+  const android = platform === "android";
+  const selected = (!android && arch && assets.find((d) => d.arch === arch)) || assets[0];
+  const version = android ? androidVersion : latestVersion;
+  const label = platform === "ios" ? t("header.download") : t("hero.downloadFor")(t(`platform.${platform}`));
   const otherArchs = [...new Set(assets.map((d) => d.arch))].filter((a) => a !== selected?.arch);
   const alternatives = otherArchs.map((a) => assets.find((d) => d.arch === a));
 
   return (
-    <section className="max-w-6xl mx-auto px-6 pt-16 pb-24 grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] gap-12 items-center">
+    <section className="max-w-6xl mx-auto px-6 pt-10 sm:pt-16 pb-16 sm:pb-24 grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] gap-12 items-center">
       <div>
-        {latestVersion && (
+        {version && (
           <span className="inline-flex items-center gap-1.5 text-xs font-medium text-accent-400 bg-accent-500/10 border border-accent-500/20 rounded-full px-2.5 py-1 mb-5">
-            {t("hero.badge")(latestVersion)}
+            {t("hero.badge")(version)}
           </span>
         )}
-        <h1 className="text-4xl sm:text-5xl font-bold tracking-tight leading-[1.1]">
+        <h1 className="text-[2rem] sm:text-5xl font-bold tracking-tight leading-[1.1]">
           {t("hero.titleLine1")}
           <br />
           <span className="text-stone-400">{t("hero.titleLine2")}</span>
@@ -43,7 +46,7 @@ export default function Hero({ latestVersion, downloads = [] }) {
               href={selected?.url || "#download"}
               className={`inline-flex items-center gap-2 text-sm font-medium px-4 py-2.5 ${alternatives.length > 0 ? "rounded-l-md" : "rounded-md"} bg-accent-500 text-stone-950 hover:bg-accent-400 transition-colors`}
             >
-              {t("hero.downloadFor")(t(`platform.${platform}`))}
+              {label}
               {selected?.arch && selected.arch !== "universal" && (
                 <span className="text-[10px] font-semibold uppercase tracking-wide text-stone-950/60">
                   {ARCH_LABELS[selected.arch] ?? selected.arch}

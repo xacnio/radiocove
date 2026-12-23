@@ -4,6 +4,8 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 const REPO = "xacnio/radiocove";
+const ANDROID_REPO = "xacnio/radiocove-mobile";
+const ABIS = ["arm64-v8a", "armeabi-v7a", "x86_64", "universal"];
 const OUT_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "src", "data");
 const OUT_FILE = path.join(OUT_DIR, "releases.json");
 
@@ -22,13 +24,17 @@ function classifyAsset(name) {
   if (lower.endsWith(".deb") || lower.endsWith(".rpm") || lower.endsWith(".appimage")) {
     return { platform: "linux", arch };
   }
+  if (lower.endsWith(".apk")) {
+    const abi = ABIS.find((a) => lower.endsWith(`_${a}.apk`)) ?? "universal";
+    return { platform: "android", arch: abi };
+  }
   return null;
 }
 
-async function main() {
+async function fetchReleases(repo) {
   let releases = [];
   try {
-    const res = await fetch(`https://api.github.com/repos/${REPO}/releases`, {
+    const res = await fetch(`https://api.github.com/repos/${repo}/releases`, {
       headers: { Accept: "application/vnd.github+json" },
     });
     if (!res.ok) throw new Error(`GitHub API responded ${res.status}`);
@@ -59,12 +65,16 @@ async function main() {
         };
       });
   } catch (err) {
-    console.warn(`[fetch-releases] could not reach GitHub API (${err.message}); writing empty dataset.`);
+    console.warn(`[fetch-releases] could not reach GitHub API for ${repo} (${err.message}); writing empty dataset.`);
   }
+  return releases;
+}
 
+async function main() {
+  const [releases, androidReleases] = await Promise.all([fetchReleases(REPO), fetchReleases(ANDROID_REPO)]);
   mkdirSync(OUT_DIR, { recursive: true });
-  writeFileSync(OUT_FILE, JSON.stringify({ releases, fetchedAt: new Date().toISOString() }, null, 2));
-  console.log(`[fetch-releases] wrote ${releases.length} release(s) to ${path.relative(process.cwd(), OUT_FILE)}`);
+  writeFileSync(OUT_FILE, JSON.stringify({ releases, androidReleases, fetchedAt: new Date().toISOString() }, null, 2));
+  console.log(`[fetch-releases] wrote ${releases.length} desktop and ${androidReleases.length} Android release(s) to ${path.relative(process.cwd(), OUT_FILE)}`);
 }
 
 main();

@@ -13,6 +13,9 @@ export default function App() {
   const releases = releaseData.releases ?? [];
   const latestRelease = releases.find((r) => !r.prerelease) ?? releases[0] ?? null;
   const latestVersion = latestRelease?.tag?.replace(/^v/, "");
+  const androidReleases = releaseData.androidReleases ?? [];
+  const latestAndroid = androidReleases.find((r) => !r.prerelease) ?? androidReleases[0] ?? null;
+  const androidVersion = latestAndroid?.tag?.replace(/^v/, "");
 
   // Re-scroll to the hash once mounted: native scroll-on-load can fire before this section renders.
   useEffect(() => {
@@ -25,12 +28,16 @@ export default function App() {
     <div className="min-h-screen">
       <Header />
       <main>
-        <Hero latestVersion={latestVersion} downloads={latestRelease?.downloads ?? []} />
+        <Hero
+          latestVersion={latestVersion}
+          androidVersion={androidVersion}
+          downloads={[...(latestRelease?.downloads ?? []), ...(latestAndroid?.downloads ?? [])]}
+        />
         <Screenshots />
         <Features />
         <MediaControls />
-        <Download latestRelease={latestRelease} />
-        <Changelog releases={releases} />
+        <Download latestRelease={latestRelease} latestAndroid={latestAndroid} />
+        <Changelog releases={releases} androidReleases={androidReleases} />
       </main>
       <Footer />
     </div>
