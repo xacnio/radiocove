@@ -6,9 +6,13 @@
   [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
   [![Version](https://img.shields.io/badge/version-1.4.5-blue)](https://github.com/xacnio/radiocove/releases)
   [![Website](https://img.shields.io/badge/website-radiocove-1db954)](https://xacnio.github.io/radiocove/)
+  [![Android](https://img.shields.io/badge/android-APK-3ddc84?logo=android&logoColor=white)](https://github.com/xacnio/radiocove-mobile)
 
   [<img src="https://get.microsoft.com/images/en-us%20dark.svg" alt="Get it from Microsoft Store" width="200"/>](https://apps.microsoft.com/detail/9NKTF92G6XFQ)
 </div>
+
+> [!TIP]
+> On your phone? Get **[Radiocove for Android](https://github.com/xacnio/radiocove-mobile)**. Backups move between both apps.
 
 ---
 
@@ -33,6 +37,7 @@ Grab the latest build from [Releases](https://github.com/xacnio/radiocove/releas
 | macOS (11+) | Universal (Intel + Apple Silicon) | `.dmg` | [Releases](https://github.com/xacnio/radiocove/releases/latest) |
 | Linux | x64 | `.deb`, `.rpm`, `.AppImage` | [Releases](https://github.com/xacnio/radiocove/releases/latest) |
 | Linux | ARM64 | `.deb`, `.rpm` | [Releases](https://github.com/xacnio/radiocove/releases/latest) |
+| Android (8.0+) | arm64, armv7, x86_64 | `.apk` | [radiocove-mobile](https://github.com/xacnio/radiocove-mobile/releases/latest) |
 
 Windows needs 10 version 1803 or later (7 and 8 are not supported). The in-app browser also needs the WebView2 Runtime; Linux needs a Vulkan driver.
 

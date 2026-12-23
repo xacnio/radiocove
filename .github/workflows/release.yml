@@ -85,6 +85,8 @@ jobs:
           echo "| **x86-64 (64-bit)** | [EXE](${BASE}/Radiocove_${VERSION}_x64-setup.exe) · [MSI](${BASE}/Radiocove_${VERSION}_x64_en-US.msi) | [DMG](${BASE}/Radiocove_${VERSION}_universal.dmg) | [DEB](${BASE}/Radiocove_${VERSION}_amd64.deb) · [RPM](${BASE}/Radiocove-${VERSION}-1.x86_64.rpm) · [AppImage](${BASE}/Radiocove_${VERSION}_amd64.AppImage) |" >> /tmp/release_body.md
           echo "| **ARM64 / Silicon** | [EXE](${BASE}/Radiocove_${VERSION}_arm64-setup.exe) | [DMG](${BASE}/Radiocove_${VERSION}_universal.dmg) | [DEB](${BASE}/Radiocove_${VERSION}_arm64.deb) · [RPM](${BASE}/Radiocove-${VERSION}-1.aarch64.rpm) |" >> /tmp/release_body.md
           echo "" >> /tmp/release_body.md
+          echo "> 📱 On Android? Get [Radiocove for Android](https://github.com/xacnio/radiocove-mobile/releases/latest)." >> /tmp/release_body.md
+          echo "" >> /tmp/release_body.md
           echo "### 📝 What's New" >> /tmp/release_body.md
           echo "$CHANGELOG" >> /tmp/release_body.md
           echo "" >> /tmp/release_body.md
