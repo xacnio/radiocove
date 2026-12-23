@@ -261,7 +261,9 @@ impl WindowsPlatform {
                     let Some(all_windows) = all_windows.upgrade() else {
                         break;
                     };
-                    for hwnd in all_windows.read().iter() {
+                    // Redrawing under the lock deadlocks with a window closing on the main thread.
+                    let handles = all_windows.read().clone();
+                    for hwnd in handles.iter() {
                         unsafe {
                             let _ = RedrawWindow(Some(hwnd.as_raw()), None, None, RDW_INVALIDATE);
                         }
@@ -1069,7 +1071,8 @@ fn handle_gpu_device_lost(
         text_system.handle_gpu_lost(&directx_devices);
     }
     if let Some(all_windows) = all_windows.upgrade() {
-        for window in all_windows.read().iter() {
+        let windows = all_windows.read().clone();
+        for window in windows.iter() {
             unsafe {
                 SendMessageW(
                     window.as_raw(),
@@ -1080,7 +1083,8 @@ fn handle_gpu_device_lost(
             }
         }
         std::thread::sleep(std::time::Duration::from_millis(200));
-        for window in all_windows.read().iter() {
+        let windows = all_windows.read().clone();
+        for window in windows.iter() {
             unsafe {
                 SendMessageW(
                     window.as_raw(),
