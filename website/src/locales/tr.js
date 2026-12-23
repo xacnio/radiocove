@@ -3,7 +3,6 @@ export default {
   nav: { features: "Özellikler", download: "İndir", changelog: "Güncellemeler", menu: "Menü" },
   header: { download: "İndir" },
   hero: {
-    badge: (v) => `v${v} mevcut`,
     titleLine1: "Keşfet, dinle, tanı.",
     titleLine2: "50.000+ istasyon, tek hızlı oynatıcı.",
     desc: "Radiocove, masaüstünde ve Android telefonunda çalışan bir radyo istemcisidir. 50.000+ istasyonluk bir veritabanından keşfedip içe aktarın, yerleşik Shazam tarzı tanıma ile çalan şarkıları tanıyın ve temayı, düzeni, ekolayzırı zevkinize göre ayarlayın.",
@@ -24,6 +23,14 @@ export default {
     listAlt: "Yatay oynatıcılı Radiocove liste görünümü",
     listPlaceholder: "Liste görünümü: alt kısımda yatay oynatıcı çubuğu olan istasyon satırları",
     listCaption: "Liste görünümüne geçin, oynatıcıyı yatay, dikey veya yüzen modda sabitleyin.",
+  },
+  android: {
+    title: "Android için Radiocove",
+    desc: "Aynı kütüphane, oynatıcı ve şarkı tanıma Android telefonunda; arka planda çalma ve kilit ekranı kontrolleriyle. Yedekler masaüstü ile telefon arasında taşınabilir.",
+    cta: "APK indir",
+    listAlt: "Android istasyon listesi",
+    playerAlt: "Android oynatıcı",
+    eqAlt: "Android ekolayzır",
   },
   features: {
     title: "İhtiyacın olan her şey, gereksiz hiçbir şey yok",

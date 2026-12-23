@@ -1,12 +1,20 @@
 import { useEffect, useState } from "react";
 import { FiChevronDown } from "react-icons/fi";
+import { FaWindows, FaApple, FaLinux, FaAndroid } from "react-icons/fa";
 import { detectPlatform, detectArch, sortAssetsByArch, MS_STORE_URL, msStoreBadgeUrl } from "../lib/platform.js";
 import { useLanguage } from "../lib/LanguageContext.jsx";
 import Screenshot from "./Screenshot.jsx";
 
+const PLATFORMS = [
+  { key: "windows", Icon: FaWindows },
+  { key: "macos", Icon: FaApple },
+  { key: "linux", Icon: FaLinux },
+  { key: "android", Icon: FaAndroid },
+];
+
 const ARCH_LABELS = { x64: "x64", arm64: "ARM64", universal: "Universal", "arm64-v8a": "ARM64", "armeabi-v7a": "ARMv7", x86_64: "x86-64" };
 
-export default function Hero({ latestVersion, androidVersion, downloads = [] }) {
+export default function Hero({ downloads = [] }) {
   const { t, lang } = useLanguage();
   const [platform, setPlatform] = useState("windows");
   const [arch, setArch] = useState(null);
@@ -21,7 +29,6 @@ export default function Hero({ latestVersion, androidVersion, downloads = [] }) 
   const assets = sortAssetsByArch(downloads.filter((d) => d.platform === platform));
   const android = platform === "android";
   const selected = (!android && arch && assets.find((d) => d.arch === arch)) || assets[0];
-  const version = android ? androidVersion : latestVersion;
   const label = platform === "ios" ? t("header.download") : t("hero.downloadFor")(t(`platform.${platform}`));
   const otherArchs = [...new Set(assets.map((d) => d.arch))].filter((a) => a !== selected?.arch);
   const alternatives = otherArchs.map((a) => assets.find((d) => d.arch === a));
@@ -29,11 +36,17 @@ export default function Hero({ latestVersion, androidVersion, downloads = [] }) 
   return (
     <section className="max-w-6xl mx-auto px-6 pt-10 sm:pt-16 pb-16 sm:pb-24 grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] gap-12 items-center">
       <div>
-        {version && (
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-accent-400 bg-accent-500/10 border border-accent-500/20 rounded-full px-2.5 py-1 mb-5">
-            {t("hero.badge")(version)}
-          </span>
-        )}
+        <div className="flex flex-wrap gap-2 mb-5">
+          {PLATFORMS.map(({ key, Icon }) => (
+            <span
+              key={key}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-stone-300 bg-stone-900/80 border border-stone-800 rounded-full px-2.5 py-1"
+            >
+              <Icon size={12} className="text-accent-400" />
+              {t(`platform.${key}`)}
+            </span>
+          ))}
+        </div>
         <h1 className="text-[2rem] sm:text-5xl font-bold tracking-tight leading-[1.1]">
           {t("hero.titleLine1")}
           <br />

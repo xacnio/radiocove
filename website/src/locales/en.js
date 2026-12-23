@@ -3,7 +3,6 @@ export default {
   nav: { features: "Features", download: "Download", changelog: "Changelog", menu: "Menu" },
   header: { download: "Download" },
   hero: {
-    badge: (v) => `v${v} available`,
     titleLine1: "Browse, listen, identify.",
     titleLine2: "50,000+ stations, one fast player.",
     desc: "Radiocove is a radio client for your desktop and your Android phone. Browse and import from a database of 50,000+ stations, identify songs as they play with built-in Shazam-style recognition, and tune everything — theme, layout, equalizer — to your taste.",
@@ -24,6 +23,14 @@ export default {
     listAlt: "Radiocove list view with horizontal player",
     listPlaceholder: "List view: station rows with a horizontal player bar at the bottom",
     listCaption: "Switch to list view and dock the player horizontally, vertically, or floating.",
+  },
+  android: {
+    title: "Radiocove for Android",
+    desc: "The same library, player and song recognition on your Android phone, with background playback and lock screen controls. Backups move between desktop and phone.",
+    cta: "Download APK",
+    listAlt: "Android station list",
+    playerAlt: "Android player",
+    eqAlt: "Android equalizer",
   },
   features: {
     title: "Everything you need, nothing you don't",

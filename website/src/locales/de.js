@@ -3,7 +3,6 @@ export default {
   nav: { features: "Funktionen", download: "Download", changelog: "Änderungen", menu: "Menü" },
   header: { download: "Download" },
   hero: {
-    badge: (v) => `v${v} verfügbar`,
     titleLine1: "Durchsuchen, hören, erkennen.",
     titleLine2: "50.000+ Sender, ein schneller Player.",
     desc: "Radiocove ist ein Radio-Client für deinen Desktop und dein Android-Smartphone. Durchsuche und importiere aus einer Datenbank mit über 50.000 Sendern, erkenne Songs während des Abspielens mit integrierter Shazam-ähnlicher Erkennung und passe alles an — Theme, Layout, Equalizer.",
@@ -24,6 +23,14 @@ export default {
     listAlt: "Radiocove Listenansicht mit horizontalem Player",
     listPlaceholder: "Listenansicht: Senderzeilen mit horizontaler Player-Leiste unten",
     listCaption: "Wechsle zur Listenansicht und docke den Player horizontal, vertikal oder frei schwebend an.",
+  },
+  android: {
+    title: "Radiocove für Android",
+    desc: "Dieselbe Bibliothek, derselbe Player und dieselbe Songerkennung auf deinem Android-Smartphone, mit Hintergrundwiedergabe und Sperrbildschirm-Steuerung. Backups funktionieren zwischen Desktop und Handy.",
+    cta: "APK herunterladen",
+    listAlt: "Android-Senderliste",
+    playerAlt: "Android-Player",
+    eqAlt: "Android-Equalizer",
   },
   features: {
     title: "Alles, was du brauchst, nichts, was du nicht brauchst",

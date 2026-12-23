@@ -11,6 +11,7 @@ export default function Header() {
   const home = homePath(lang);
   const links = [
     { href: `${home}#features`, label: t("nav.features") },
+    { href: `${home}#android`, label: "Android" },
     { href: `${home}#download`, label: t("nav.download") },
     { href: `${home}#changelog`, label: t("nav.changelog") },
   ];
