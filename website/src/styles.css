@@ -3,8 +3,6 @@
 
 @theme {
   --font-sans: 'Manrope Variable', 'Manrope', system-ui, sans-serif;
-
-  /* Same accent green as the desktop app's default theme (src/index.css) */
   --color-accent-200: #bdf5d1;
   --color-accent-300: #83ecaa;
   --color-accent-400: #38e076;
@@ -12,16 +10,16 @@
   --color-accent-600: #179646;
   --color-accent-700: #137737;
 
-  --color-stone-950: #0f0f0f;
-  --color-stone-900: #161616;
-  --color-stone-800: #222222;
-  --color-stone-700: #2d2d2d;
-  --color-stone-600: #3d3d3d;
-  --color-stone-500: #666666;
-  --color-stone-400: #999999;
-  --color-stone-300: #c8c8c8;
-  --color-stone-200: #e3e3e3;
-  --color-stone-100: #f5f5f5;
+  --color-stone-950: #0b0b0c;
+  --color-stone-900: #141416;
+  --color-stone-800: #212124;
+  --color-stone-700: #2e2e32;
+  --color-stone-600: #3f3f44;
+  --color-stone-500: #6b6b72;
+  --color-stone-400: #a1a1a8;
+  --color-stone-300: #cbcbd0;
+  --color-stone-200: #e4e4e7;
+  --color-stone-100: #f4f4f5;
   --color-stone-50:  #fafafa;
 }
 
@@ -29,10 +27,15 @@
   color-scheme: dark;
 }
 
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
 html, body {
   margin: 0;
   overflow-x: clip;
-  background: #0f0f0f;
+  background: #0b0b0c;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -40,10 +43,42 @@ html, body {
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: #3d3d3d transparent;
+  scrollbar-color: #3f3f44 transparent;
 }
 
 ::selection {
   background: #1db954;
-  color: #0f0f0f;
+  color: #0b0b0c;
+}
+
+@layer components {
+  .glow {
+    background:
+      radial-gradient(60rem 30rem at 50% -10%, rgb(29 185 84 / 0.16), transparent 70%),
+      radial-gradient(30rem 20rem at 90% 20%, rgb(29 185 84 / 0.07), transparent 70%);
+  }
+
+  .grid-bg {
+    background-image:
+      linear-gradient(to right, rgb(255 255 255 / 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse at 50% 0%, black 30%, transparent 75%);
+  }
+
+  .card {
+    @apply rounded-2xl border border-white/[0.07] bg-gradient-to-b from-white/[0.04] to-white/[0.01];
+  }
+
+  .text-gradient {
+    @apply bg-gradient-to-r from-accent-300 via-accent-400 to-emerald-300 bg-clip-text text-transparent;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-accent-500 px-5 py-3 text-sm font-semibold text-stone-950 shadow-lg shadow-accent-500/20 transition hover:bg-accent-400;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-5 py-3 text-sm font-semibold text-stone-200 transition hover:border-white/20 hover:bg-white/[0.06];
+  }
 }

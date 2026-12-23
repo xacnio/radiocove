@@ -2,7 +2,10 @@ export const DESKTOP_REPO_URL = "https://github.com/xacnio/radiocove";
 export const ANDROID_REPO_URL = "https://github.com/xacnio/radiocove-mobile";
 export const ANDROID_ABIS = ["arm64-v8a", "universal", "armeabi-v7a", "x86_64"];
 
+export const SPONSOR_URL = "https://github.com/sponsors/xacnio";
 export const MS_STORE_URL = "https://apps.microsoft.com/detail/9NKTF92G6XFQ";
+export const PLAY_URL = null;
+export const APP_STORE_URL = null;
 
 const MS_STORE_BADGE_LANG = { en: "en-us", tr: "tr", de: "de" };
 
@@ -21,19 +24,15 @@ export function detectPlatform() {
   return "windows";
 }
 
-// Best-effort CPU architecture detection. Only Chromium exposes this
 export async function detectArch() {
   try {
     const arch = await navigator?.userAgentData?.getHighEntropyValues?.(["architecture"]);
     if (arch?.architecture === "arm") return "arm64";
     if (arch?.architecture === "x86") return "x64";
-  } catch {
-    // userAgentData unsupported — fall through to default.
-  }
+  } catch {}
   return null;
 }
 
-// x64/universal first, arm64 last, to avoid mistaken downloads by default.
 export function sortAssetsByArch(assets) {
   if (assets.some((a) => a.platform === "android")) {
     return [...assets].sort((a, b) => ANDROID_ABIS.indexOf(a.arch) - ANDROID_ABIS.indexOf(b.arch));
@@ -47,9 +46,8 @@ export function formatBytes(bytes) {
   return mb >= 1 ? `${mb.toFixed(1)} MB` : `${(bytes / 1024).toFixed(0)} KB`;
 }
 
-const ASSET_EXTS = ["exe", "msi", "dmg", "deb", "rpm", "appimage", "apk"];
+export const ASSET_EXTS = ["exe", "msi", "dmg", "deb", "rpm", "appimage", "apk"];
 
-// Returns a key into locale `download.assetLabels`, or null if unrecognized.
 export function assetExt(name) {
   const lower = name.toLowerCase();
   return ASSET_EXTS.find((ext) => lower.endsWith(`.${ext}`)) ?? null;

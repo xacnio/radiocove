@@ -3,7 +3,6 @@ import { FiChevronDown, FiGlobe } from "react-icons/fi";
 import { useLanguage } from "../lib/LanguageContext.jsx";
 import { LANGUAGES } from "../lib/languages.js";
 
-// Dropdown so adding more languages doesn't widen the header.
 export default function LanguageSwitcher() {
   const { lang, setLang } = useLanguage();
   const [open, setOpen] = useState(false);
@@ -28,7 +27,7 @@ export default function LanguageSwitcher() {
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className="flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-md border border-stone-700 text-stone-300 hover:border-stone-600 hover:text-stone-100 transition-colors"
+        className="flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-sm text-stone-400 hover:bg-white/[0.04] hover:text-stone-100 transition-colors"
       >
         <FiGlobe size={13} />
         {current.label}

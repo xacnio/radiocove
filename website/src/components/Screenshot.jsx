@@ -25,8 +25,7 @@ function Lightbox({ src, alt, onClose }) {
   );
 }
 
-// Falls back to a labeled placeholder if the screenshot file is missing.
-export default function Screenshot({ src, alt, placeholder, note, className = "" }) {
+export default function Screenshot({ src, alt, placeholder, note, className = "", eager = false }) {
   const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState(false);
   const fullSrc = `${import.meta.env.BASE_URL}${src}`;
@@ -40,6 +39,8 @@ export default function Screenshot({ src, alt, placeholder, note, className = ""
       <img
         src={fullSrc}
         alt={alt}
+        loading={eager ? undefined : "lazy"}
+        fetchPriority={eager ? "high" : undefined}
         onError={() => setFailed(true)}
         onClick={() => setOpen(true)}
         className={`w-full rounded-xl border border-stone-700/60 shadow-2xl shadow-black/50 cursor-zoom-in transition-[border-color] hover:border-accent-500/60 ${className}`}

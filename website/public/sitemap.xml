@@ -23,9 +23,9 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="__SITE_URL__/" />
   </url>
   <url>
-    <loc>__SITE_URL__/privacy.html</loc>
+    <loc>__SITE_URL__/privacy/</loc>
   </url>
   <url>
-    <loc>__SITE_URL__/license.html</loc>
+    <loc>__SITE_URL__/license/</loc>
   </url>
 </urlset>

@@ -1,4 +1,3 @@
-// Renders PRIVACY.md to HTML at build time so the site never holds a second copy of the text.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
@@ -13,12 +12,11 @@ function buildDoc(filename) {
   const raw = readFileSync(path.join(REPO_ROOT, filename), "utf-8");
   const updatedMatch = raw.match(/\*Last [Uu]pdated:\s*(.+?)\*/);
   const body = raw
-    .replace(/^#\s.+\n/, "") // drop the H1 — LegalPage renders its own <h1>
-    .replace(/\n---\s*\n\*Last [Uu]pdated:.*\*\s*$/, ""); // drop the trailing date line
+    .replace(/^#\s.+\n/, "")
+    .replace(/\n---\s*\n\*Last [Uu]pdated:.*\*\s*$/, "");
   return { html: marked.parse(body.trim()), updated: updatedMatch?.[1] ?? null };
 }
 
-// LICENSE is plain text, not markdown — rendered verbatim in a <pre>.
 function buildPlainText(filename) {
   const raw = readFileSync(path.join(REPO_ROOT, filename), "utf-8").trim();
   return { text: raw, updated: null };

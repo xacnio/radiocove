@@ -1,13 +1,3 @@
-import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
-import "./styles.css";
-import { LanguageProvider } from "./lib/LanguageContext.jsx";
-import PrivacyPage from "./pages/PrivacyPage.jsx";
+import { mount } from "./mount.jsx";
 
-createRoot(document.getElementById("root")).render(
-  <StrictMode>
-    <LanguageProvider>
-      <PrivacyPage />
-    </LanguageProvider>
-  </StrictMode>
-);
+mount("privacy");

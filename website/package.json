@@ -6,8 +6,7 @@
   "scripts": {
     "fetch-data": "node scripts/fetch-releases.mjs && node scripts/build-legal.mjs",
     "dev": "npm run fetch-data && vite",
-    "build": "npm run fetch-data && node scripts/build-site.mjs github",
-    "build:xacnio-dev": "npm run fetch-data && node scripts/build-site.mjs xacnio-dev",
+    "build": "npm run fetch-data && node scripts/build-site.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -20,6 +19,7 @@
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.0",
     "@vitejs/plugin-react": "^4.3.4",
+    "html-minifier-terser": "^7.2.0",
     "tailwindcss": "^4.1.0",
     "vite": "^6.0.0"
   }

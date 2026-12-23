@@ -1,4 +1,3 @@
-// Pulls release data from the GitHub API at build time, avoiding a client-side fetch.
 import { writeFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
@@ -9,7 +8,6 @@ const ABIS = ["arm64-v8a", "armeabi-v7a", "x86_64", "universal"];
 const OUT_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "src", "data");
 const OUT_FILE = path.join(OUT_DIR, "releases.json");
 
-// release.yml's body has a download table + commit list + CI footer; keep just the commit list.
 function extractChangelog(body) {
   const match = body.match(/What's New\s*\n([\s\S]*?)(\n---|\n\*Automatically generated|$)/);
   if (!match) return body.trim();

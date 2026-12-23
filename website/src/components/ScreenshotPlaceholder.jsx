@@ -1,6 +1,5 @@
 import { FiImage } from "react-icons/fi";
 
-// Visually distinct placeholder for a screenshot that still needs capturing.
 export default function ScreenshotPlaceholder({ label, note, className = "" }) {
   return (
     <div
