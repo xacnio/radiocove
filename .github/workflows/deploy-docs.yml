@@ -35,6 +35,8 @@ jobs:
         run: npm ci
       - name: Build (fetches latest release data, then builds)
         working-directory: website
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: npm run build
       - name: Configure Pages
         uses: actions/configure-pages@v5

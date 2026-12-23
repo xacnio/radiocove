@@ -33,7 +33,10 @@ async function fetchReleases(repo) {
   let releases = [];
   try {
     const res = await fetch(`https://api.github.com/repos/${repo}/releases`, {
-      headers: { Accept: "application/vnd.github+json" },
+      headers: {
+        Accept: "application/vnd.github+json",
+        ...(process.env.GITHUB_TOKEN ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {}),
+      },
     });
     if (!res.ok) throw new Error(`GitHub API responded ${res.status}`);
     const raw = await res.json();
@@ -63,6 +66,7 @@ async function fetchReleases(repo) {
         };
       });
   } catch (err) {
+    if (process.env.CI) throw new Error(`[fetch-releases] ${repo}: ${err.message}`);
     console.warn(`[fetch-releases] could not reach GitHub API for ${repo} (${err.message}); writing empty dataset.`);
   }
   return releases;
@@ -75,4 +79,7 @@ async function main() {
   console.log(`[fetch-releases] wrote ${releases.length} desktop and ${androidReleases.length} Android release(s) to ${path.relative(process.cwd(), OUT_FILE)}`);
 }
 
-main();
+main().catch((err) => {
+  console.error(err.message);
+  process.exitCode = 1;
+});
